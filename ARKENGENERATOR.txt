@@ -1,0 +1,230 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(
+      const MaterialApp(
+        home: ArkenDirectScreen(),
+        debugShowCheckedModeBanner: false,
+      ),
+    );
+
+class ArkenDirectScreen extends StatefulWidget {
+  const ArkenDirectScreen({super.key});
+
+  @override
+  State<ArkenDirectScreen> createState() => _ArkenDirectScreenState();
+}
+
+class _ArkenDirectScreenState extends State<ArkenDirectScreen> {
+  String _city = 'Addis Ababa';
+  int _lights = 0;
+  int _appliances = 0;
+  double _motor = 0.0;
+
+  @override
+  Widget build(BuildContext context) {
+    double rawKva =
+        ((_lights * 0.02) +
+                (_appliances * 1.5) +
+                (_motor / 0.8 * 2.8)) /
+            0.85;
+
+    if (_city == 'Addis Ababa') rawKva = rawKva / 0.86;
+    if (_city == 'Adama') rawKva = rawKva / 0.90;
+
+    String finalGen =
+        rawKva < 15 ? "20 kVA" : (rawKva < 40 ? "45 kVA" : "100 kVA");
+
+    String breaker =
+        rawKva < 15 ? "32A" : (rawKva < 40 ? "80A" : "160A");
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF5F5F5),
+      appBar: AppBar(
+        title: const Text(
+          "ARKEN GENERATOR ETHIOPIA",
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+          ),
+        ),
+        backgroundColor: const Color(0xFFC8102E),
+        centerTitle: true,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: const Color(0xFFC8102E),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  "RECOMMENDED SYSTEM CAPACITY",
+                  style: TextStyle(color: Colors.white70, fontSize: 11),
+                ),
+                Text(
+                  finalGen,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 32,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(
+                  "Calculated Load Requirement: ${rawKva.toStringAsFixed(1)} kVA",
+                  style: const TextStyle(color: Colors.white, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  const Text(
+                    "Site Setup",
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFFC8102E),
+                    ),
+                  ),
+                  DropdownButton<String>(
+                    value: _city,
+                    isExpanded: true,
+                    items: const [
+                      'Addis Ababa',
+                      'Adama',
+                      'Dire Dawa',
+                      'Semera'
+                    ]
+                        .map((c) =>
+                            DropdownMenuItem(value: c, child: Text(c)))
+                        .toList(),
+                    onChanged: (v) {
+                      setState(() => _city = v!);
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  const Text(
+                    "Load Configuration",
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFFC8102E),
+                    ),
+                  ),
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text("LED Lights"),
+                      Row(
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.remove),
+                            onPressed: () {
+                              if (_lights > 0) {
+                                setState(() => _lights--);
+                              }
+                            },
+                          ),
+                          Text("$_lights"),
+                          IconButton(
+                            icon: const Icon(Icons.add),
+                            onPressed: () =>
+                                setState(() => _lights++),
+                          ),
+                        ],
+                      )
+                    ],
+                  ),
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text("Appliances"),
+                      Row(
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.remove),
+                            onPressed: () {
+                              if (_appliances > 0) {
+                                setState(() => _appliances--);
+                              }
+                            },
+                          ),
+                          Text("$_appliances"),
+                          IconButton(
+                            icon: const Icon(Icons.add),
+                            onPressed: () =>
+                                setState(() => _appliances++),
+                          ),
+                        ],
+                      )
+                    ],
+                  ),
+
+                  TextFormField(
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: "Motor Load (kW)",
+                    ),
+                    onChanged: (v) =>
+                        setState(() => _motor = double.tryParse(v) ?? 0.0),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  const Text(
+                    "System Output",
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFFC8102E),
+                    ),
+                  ),
+                  const Divider(),
+                  ListTile(
+                    leading: const Icon(Icons.power),
+                    title: const Text("Breaker Size"),
+                    trailing: Text(breaker),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.cable),
+                    title: const Text("Cable Size"),
+                    trailing: Text(
+                      rawKva < 15 ? "4x6 mm²" : "4x16 mm²",
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
